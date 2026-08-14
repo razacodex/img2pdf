@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DocVera - Advanced Image to PDF Converter</title>
+    
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --accent: #f59e0b;
+            --success: #10b981;
+            --danger: #ef4444;
+            --bg-light: #f8fafc;
+            --card-bg: #ffffff;
+            --border-color: #e2e8f0;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-light);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        /* HEADER */
+        header {
+            background: #ffffff;
+            border-bottom: 1px solid var(--border-color);
+            padding: 14px 24px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .header-container {
+            max-width: 900px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .header-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-logo-img {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            object-fit: cover;
+            border: 1px solid var(--border-color);
+        }
+
+        .brand-name {
+            font-size: 22px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            background: linear-gradient(135deg, #4f46e5 0%, #ec4899 50%, #f97316 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* MAIN */
+        main {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+        }
+
+        .hero-wrapper {
+            max-width: 800px;
+            width: 100%;
+        }
+
+        .hero-header {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        .author-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #e0e7ff;
+            color: #3730a3;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 6px 16px;
+            border-radius: 20px;
+            margin-bottom: 12px;
+        }
+
+        .hero-title {
+            font-size: 32px;
+            font-weight: 800;
+            color: var(--text-main);
+            letter-spacing: -0.5px;
+            margin-bottom: 6px;
+        }
+
+        .hero-subtitle {
+            font-size: 15px;
+            color: var(--text-muted);
+        }
+
+        /* UPLOAD BOX */
+        .upload-box-wrapper {
+            background: var(--card-bg);
+            border: 2px dashed #6366f1;
+            border-radius: 20px;
+            padding: 32px 20px;
+            text-align: center;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            box-shadow: 0 10px 25px -5px rgba(79, 70, 229, 0.1);
+            margin-bottom: 28px;
+            background: linear-gradient(180deg, #ffffff 0%, #f5f3ff 100%);
+        }
+
+        .upload-box-wrapper:hover {
+            border-color: #4338ca;
+            transform: translateY(-2px);
+            box-shadow: 0 15px 30px -5px rgba(79, 70, 229, 0.2);
+        }
+
+        .upload-icon {
+            font-size: 42px;
+            margin-bottom: 10px;
+        }
+
+        .drop-zone-text {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .drop-zone-subtext {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-top: 4px;
+            margin-bottom: 16px;
+        }
+
+        .btn-upload-vibrant {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            background: linear-gradient(135deg, #ff416c 0%, #ff4b2b 50%, #f97316 100%);
+            color: #ffffff;
+            font-weight: 800;
+            font-size: 15px;
+            padding: 12px 32px;
+            border-radius: 12px;
+            box-shadow: 0 6px 20px rgba(255, 75, 43, 0.4);
+            pointer-events: none;
+        }
+
+        input[type="file"] {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            opacity: 0; cursor: pointer;
+        }
+
+        /* CONTROLS */
+        .section-block {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.02);
+        }
+
+        .section-title {
+            font-size: 13px;
+            font-weight: 800;
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            margin-bottom: 14px;
+        }
+
+        .controls-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .control-group label {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .select-input, .num-input {
+            background: #ffffff;
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 12px 14px;
+            border-radius: 10px;
+            font-size: 14px;
+            outline: none;
+            width: 100%;
+            transition: border-color 0.2s;
+        }
+
+        .select-input:focus, .num-input:focus {
+            border-color: var(--primary);
+        }
+
+        /* PREVIEW LIST & REORDERING */
+        #previewContainer {
+            display: none;
+        }
+
+        .preview-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-height: 350px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+
+        .preview-item {
+            background: #f8fafc;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 10px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            transition: background 0.2s;
+        }
+
+        .preview-item:hover {
+            background: #f1f5f9;
+        }
+
+        .preview-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex: 1;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .preview-thumb {
+            width: 44px;
+            height: 44px;
+            border-radius: 8px;
+            object-fit: cover;
+            border: 1px solid var(--border-color);
+            flex-shrink: 0;
+            transition: transform 0.2s;
+        }
+
+        .preview-left:hover .preview-thumb {
+            transform: scale(1.05);
+            border-color: var(--primary);
+        }
+
+        .preview-name {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-main);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .preview-name:hover {
+            color: var(--primary);
+            text-decoration: underline;
+        }
+
+        .preview-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .action-btn {
+            background: #ffffff;
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.2s;
+        }
+
+        .action-btn:hover:not(:disabled) {
+            background: var(--primary);
+            color: #ffffff;
+            border-color: var(--primary);
+        }
+
+        .action-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .action-btn.delete:hover:not(:disabled) {
+            background: var(--danger);
+            border-color: var(--danger);
+        }
+
+        /* MODAL POPUP FOR IMAGE PREVIEW */
+        .image-modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(15, 23, 42, 0.8);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            backdrop-filter: blur(4px);
+        }
+
+        .modal-content-wrapper {
+            background: #ffffff;
+            border-radius: 16px;
+            max-width: 600px;
+            width: 100%;
+            overflow: hidden;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2);
+            animation: modalPop 0.25s ease;
+            position: relative;
+        }
+
+        @keyframes modalPop {
+            from { transform: scale(0.95); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .modal-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .modal-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text-main);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            max-width: 480px;
+        }
+
+        .modal-close-btn {
+            background: #f1f5f9;
+            border: none;
+            width: 32px; height: 32px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            color: var(--text-muted);
+            transition: all 0.2s;
+        }
+
+        .modal-close-btn:hover {
+            background: var(--danger);
+            color: #ffffff;
+        }
+
+        .modal-body {
+            padding: 20px;
+            text-align: center;
+            background: #f8fafc;
+            max-height: 70vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-img {
+            max-width: 100%;
+            max-height: 60vh;
+            border-radius: 8px;
+            object-fit: contain;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+
+        /* CONVERT / DOWNLOAD BUTTON */
+        .btn-download-vibrant {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: #ffffff;
+            font-weight: 800;
+            font-size: 16px;
+            padding: 14px 32px;
+            border-radius: 12px;
+            border: none;
+            width: 100%;
+            cursor: pointer;
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.3);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .btn-download-vibrant:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(16, 185, 129, 0.4);
+        }
+
+        /* FOOTER */
+        footer {
+            background: #ffffff;
+            border-top: 1px solid var(--border-color);
+            padding: 20px;
+            text-align: center;
+            font-size: 13px;
+            color: var(--text-muted);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .social-links { display: flex; gap: 12px; }
+        .social-btn {
+            width: 36px; height: 36px;
+            background: #f8fafc;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            color: var(--text-main); text-decoration: none;
+            transition: all 0.2s ease;
+        }
+        .social-btn:hover { background: var(--primary); color: #ffffff; }
+        .social-btn svg { width: 18px; height: 18px; fill: currentColor; }
+
+        @media (max-width: 600px) {
+            .hero-title { font-size: 26px; }
+        }
+    </style>
+    
+    <!-- jsPDF Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body>
+
+    <header>
+        <div class="header-container">
+            <div class="header-brand">
+                <img src="docvera.jpg" alt="Logo" class="brand-logo-img">
+                <div class="brand-name">DocVera</div>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <div class="hero-wrapper">
+            <div class="hero-header">
+                <span class="author-badge">✨ Created by Mushahid Raza</span>
+                <h1 class="hero-title">Multiple Images to PDF</h1>
+                <p class="hero-subtitle">Arrange, customize, and convert your photos into a single PDF instantly.</p>
+            </div>
+
+            <!-- UPLOAD BOX -->
+            <div class="upload-box-wrapper">
+                <div class="upload-icon">🖼️</div>
+                <div class="drop-zone-text" id="uploadText">Drag & drop images or browse</div>
+                <div class="drop-zone-subtext">Supports JPG, PNG, WEBP (Multiple files allowed)</div>
+                <div class="btn-upload-vibrant">
+                    ✨ Select Photos
+                </div>
+                <input type="file" id="imageUploader" accept="image/*" multiple>
+            </div>
+
+            <!-- SELECTED IMAGES PREVIEW & REORDER -->
+            <div id="previewContainer" class="section-block">
+                <div class="section-title">Selected Images & Order (<span id="imageCount">0</span>)</div>
+                <div class="preview-list" id="previewList"></div>
+            </div>
+
+            <!-- ADVANCED SETTINGS -->
+            <div class="section-block">
+                <div class="section-title">PDF Customization Settings</div>
+                <div class="controls-grid">
+                    <div class="control-group">
+                        <label for="pdfName">File Name</label>
+                        <input type="text" id="pdfName" class="num-input" value="Raza_Converted_Images">
+                    </div>
+
+                    <div class="control-group">
+                        <label for="pageOrientation">Page Orientation</label>
+                        <select id="pageOrientation" class="select-input">
+                            <option value="auto">Auto (Match Image)</option>
+                            <option value="portrait">Portrait (Vertical)</option>
+                            <option value="landscape">Landscape (Horizontal)</option>
+                        </select>
+                    </div>
+
+                    <div class="control-group">
+                        <label for="imageQuality">Image Quality / Size</label>
+                        <select id="imageQuality" class="select-input">
+                            <option value="1.0">High Quality (Original Size)</option>
+                            <option value="0.7" selected>Medium Quality (Balanced)</option>
+                            <option value="0.4">Low Quality (Small File Size)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ACTION BUTTON -->
+            <button id="generatePdfBtn" class="btn-download-vibrant" style="display: none;">
+                📥 Convert & Download Single PDF
+            </button>
+        </div>
+    </main>
+
+    <!-- IMAGE PREVIEW MODAL -->
+    <div id="imageModal" class="image-modal">
+        <div class="modal-content-wrapper">
+            <div class="modal-header">
+                <div id="modalTitle" class="modal-title">Image Preview</div>
+                <button class="modal-close-btn" onclick="closeModal()">✕</button>
+            </div>
+            <div class="modal-body">
+                <img id="modalImg" class="modal-img" src="" alt="Full Preview">
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="social-links">
+            <a href="https://youtube.com/@top3bay?si=zhBSBG_4AfVUivSb" target="_blank" class="social-btn"><svg viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></a>
+            <a href="https://instagram.com/top3bay" target="_blank" class="social-btn"><svg viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg></a>
+            <a href="https://t.me/razacodex" target="_blank" class="social-btn"><svg viewBox="0 0 24 24"><path d="M12 0C5.37 0 0 5.37 0 12s5.37 12 12 12 12-5.37 12-12S18.63 0 12 0zm5.562 8.161c-.18.717-.962 4.084-1.362 5.411-.169.563-.376.753-.577.771-.437.041-.77-.289-1.194-.567-.663-.435-1.038-.705-1.682-1.129-.744-.489-.262-.758.162-1.198.111-.115 2.039-1.868 2.077-2.029.005-.02.01-.096-.035-.136s-.108-.026-.155-.015c-.066.015-1.127.717-3.181 2.103-.301.207-.573.308-.816.303-.268-.006-.784-.152-1.167-.277-.47-.153-.843-.234-.811-.494.017-.136.198-.275.544-.417 2.134-.928 3.558-1.54 4.272-1.835 2.035-.842 2.457-.988 2.733-.993.061 0 .198.014.287.087.075.062.096.146.106.205.01.059.022.212.012.33z"/></svg></a>
+        </div>
+        <p>© 2026 <strong>DocVera</strong> • Created with ❤️ by <strong>Mushahid Raza</strong></p>
+    </footer>
+
+    <script>
+        let selectedImages = [];
+
+        const uploader = document.getElementById('imageUploader');
+        const uploadText = document.getElementById('uploadText');
+        const previewContainer = document.getElementById('previewContainer');
+        const previewList = document.getElementById('previewList');
+        const imageCount = document.getElementById('imageCount');
+        const generatePdfBtn = document.getElementById('generatePdfBtn');
+        
+        const imageModal = document.getElementById('imageModal');
+        const modalImg = document.getElementById('modalImg');
+        const modalTitle = document.getElementById('modalTitle');
+
+        uploader.addEventListener('change', (e) => {
+            const files = Array.from(e.target.files);
+            if (!files.length) return;
+
+            files.forEach((file) => {
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    const imgObj = new Image();
+                    imgObj.onload = () => {
+                        selectedImages.push({
+                            id: Math.random().toString(36).substring(2, 9),
+                            dataUrl: event.target.result,
+                            width: imgObj.width,
+                            height: imgObj.height,
+                            name: file.name
+                        });
+                        renderPreview();
+                    };
+                    imgObj.src = event.target.result;
+                };
+                reader.readAsDataURL(file);
+            });
+            uploader.value = ''; 
+        });
+
+        function renderPreview() {
+            previewList.innerHTML = '';
+            imageCount.innerText = selectedImages.length;
+
+            if (selectedImages.length > 0) {
+                previewContainer.style.display = 'block';
+                generatePdfBtn.style.display = 'flex';
+                uploadText.innerText = `${selectedImages.length} photo(s) added`;
+            } else {
+                previewContainer.style.display = 'none';
+                generatePdfBtn.style.display = 'none';
+                uploadText.innerText = 'Drag & drop images or browse';
+            }
+
+            selectedImages.forEach((img, index) => {
+                const itemDiv = document.createElement('div');
+                itemDiv.className = 'preview-item';
+                itemDiv.innerHTML = `
+                    <div class="preview-left" onclick="openModal('${img.dataUrl}', '${img.name}')" title="Click to preview image">
+                        <img src="${img.dataUrl}" class="preview-thumb" alt="thumb">
+                        <div class="preview-name">${index + 1}. ${img.name}</div>
+                    </div>
+                    <div class="preview-actions">
+                        <button class="action-btn" title="Move Up" onclick="moveImage(${index}, -1)" ${index === 0 ? 'disabled' : ''}>⬆️</button>
+                        <button class="action-btn" title="Move Down" onclick="moveImage(${index}, 1)" ${index === selectedImages.length - 1 ? 'disabled' : ''}>⬇️</button>
+                        <button class="action-btn delete" title="Remove" onclick="removeImage(${index})">❌</button>
+                    </div>
+                `;
+                previewList.appendChild(itemDiv);
+            });
+        }
+
+        window.openModal = function(url, name) {
+            modalImg.src = url;
+            modalTitle.innerText = name;
+            imageModal.style.display = 'flex';
+        };
+
+        window.closeModal = function() {
+            imageModal.style.display = 'none';
+            modalImg.src = '';
+        };
+
+        // Close modal when clicking outside content area
+        window.onclick = function(event) {
+            if (event.target === imageModal) {
+                closeModal();
+            }
+        };
+
+        window.moveImage = function(index, direction) {
+            const targetIndex = index + direction;
+            if (targetIndex < 0 || targetIndex >= selectedImages.length) return;
+            const temp = selectedImages[index];
+            selectedImages[index] = selectedImages[targetIndex];
+            selectedImages[targetIndex] = temp;
+            renderPreview();
+        };
+
+        window.removeImage = function(index) {
+            selectedImages.splice(index, 1);
+            renderPreview();
+        };
+
+        generatePdfBtn.addEventListener('click', () => {
+            if (!selectedImages.length) {
+                alert("Please select at least one image!");
+                return;
+            }
+
+            const { jsPDF } = window.jspdf;
+            const orientationSetting = document.getElementById('pageOrientation').value;
+            const qualitySetting = parseFloat(document.getElementById('imageQuality').value);
+
+            let docOptions = { unit: 'mm', format: 'a4' };
+            if (orientationSetting !== 'auto') {
+                docOptions.orientation = orientationSetting;
+            }
+
+            const doc = new jsPDF(docOptions);
+
+            selectedImages.forEach((img, index) => {
+                if (index > 0) {
+                    let pageOrient = orientationSetting;
+                    if (orientationSetting === 'auto') {
+                        pageOrient = img.width > img.height ? 'landscape' : 'portrait';
+                    }
+                    doc.addPage('a4', pageOrient);
+                }
+
+                const pageWidth = doc.internal.pageSize.getWidth();
+                const pageHeight = doc.internal.pageSize.getHeight();
+                const margin = 10;
+
+                const availableWidth = pageWidth - (margin * 2);
+                const availableHeight = pageHeight - (margin * 2);
+
+                let imgWidth = availableWidth;
+                let imgHeight = (img.height * availableWidth) / img.width;
+
+                if (imgHeight > availableHeight) {
+                    imgHeight = availableHeight;
+                    imgWidth = (img.width * availableHeight) / img.height;
+                }
+
+                const x = (pageWidth - imgWidth) / 2;
+                const y = (pageHeight - imgHeight) / 2;
+
+                let finalDataUrl = img.dataUrl;
+                if (qualitySetting < 1.0) {
+                    const canvas = document.createElement('canvas');
+                    canvas.width = img.width;
+                    canvas.height = img.height;
+                    const ctx = canvas.getContext('2d');
+                    const imageElement = new Image();
+                    imageElement.src = img.dataUrl;
+                    ctx.drawImage(imageElement, 0, 0, img.width, img.height);
+                    finalDataUrl = canvas.toDataURL('image/jpeg', qualitySetting);
+                }
+                
+                let format = 'JPEG';
+                if (img.dataUrl.includes('image/png') && qualitySetting === 1.0) {
+                    format = 'PNG';
+                }
+
+                doc.addImage(finalDataUrl, format, x, y, imgWidth, imgHeight);
+            });
+
+            let fileName = document.getElementById('pdfName').value.trim();
+            if (!fileName) fileName = "Raza_Converted_Images";
+            fileName = `${fileName}.pdf`;
+
+            doc.save(fileName);
+        });
+    </script>
+</body>
+</html>
